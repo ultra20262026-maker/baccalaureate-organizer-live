@@ -1,12 +1,11 @@
 /**
  * Design: Nile Margins — warm editorial reading workspace with a persistent route rail,
- * five balanced colored reading sections with translation revealed only by the learner, plus Nile-teal audio tracking.
+ * five balanced colored reading sections with translation revealed only by the learner, plus a JRE answer model grounded in passage evidence.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AudioLines,
   BookOpen,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Headphones,
@@ -76,7 +75,6 @@ type ListeningOverride = Record<string, { paragraphs: Paragraph[] }>;
 const lessons = rawLessonData as Lesson[];
 const listeningOverrides = rawListeningOverrides as ListeningOverride;
 const evidenceMap = rawEvidenceMap as Record<string, string>;
-const publicAsset = (file: string) => `${import.meta.env.BASE_URL}assets/${file}`;
 
 const unitMeta: Record<string, { title: string; arabic: string; eyebrow: string }> = {
   "1": { title: "Living Well in a Complex World", arabic: "العيش بصحة في عالم معقد", eyebrow: "Well-being" },
@@ -87,25 +85,25 @@ const unitMeta: Record<string, { title: string; arabic: string; eyebrow: string 
 };
 
 const originalAudio: Record<string, string> = {
-  "1.1": publicAsset("unit1Lesson1.mp3"),
-  "1.4": publicAsset("unit1Lesson4.mp3"),
-  "2.1": publicAsset("unit2Lesson1.mp3"),
-  "2.3": publicAsset("unit2Lesson3.mp3"),
-  "3.1": publicAsset("unit3Lesson1.mp3"),
-  "3.4": publicAsset("unit3Lesson4.mp3"),
-  "4.3": publicAsset("unit4Lesson3.mp3"),
-  "5.2": publicAsset("unit5Lesson2.mp3"),
-  "5.3": publicAsset("unit5Lesson3.mp3"),
+  "1.1": "/manus-storage/unit1Lesson1_424e7389.mp3",
+  "1.4": "/manus-storage/unit1Lesson4_b234ad25.mp3",
+  "2.1": "/manus-storage/unit2Lesson1_6dfccaad.mp3",
+  "2.3": "/manus-storage/unit2Lesson3_b1681274.mp3",
+  "3.1": "/manus-storage/unit3Lesson1_00b35ad4.mp3",
+  "3.4": "/manus-storage/unit3Lesson4_4005a8eb.mp3",
+  "4.3": "/manus-storage/unit4Lesson3_0005f026.mp3",
+  "5.2": "/manus-storage/unit5Lesson2_0b5dc5d9.mp3",
+  "5.3": "/manus-storage/unit5Lesson3_01c64942.mp3",
 };
 
 const generatedReadingAudio: Record<string, string> = {
-  "1.1::passage-1": publicAsset("reading-unit1-lesson1-intro.wav"),
+  "1.1::passage-1": "/manus-storage/reading-unit1-lesson1-intro_71e1c915.wav",
 };
 
 const unitImages: Partial<Record<string, string>> = {
-  "1": publicAsset("unit-1.jpg"),
-  "3": publicAsset("unit-3.jpg"),
-  "5": publicAsset("unit-5.jpg"),
+  "1": "/manus-storage/listening-study_00be790c.jpg",
+  "3": "/manus-storage/heritage-solar_66197912.jpg",
+  "5": "/manus-storage/renewable-energy_83c322b2.jpg",
 };
 
 const lessonNumber = (lesson: Lesson) => {
@@ -126,6 +124,7 @@ export default function Home() {
   const [openTranslations, setOpenTranslations] = useState<Record<string, boolean>>({});
   const [showBookQuestions, setShowBookQuestions] = useState(true);
   const [revealedEvidence, setRevealedEvidence] = useState<Record<string, boolean>>({});
+  const [suggestedEvidenceVisible, setSuggestedEvidenceVisible] = useState<Record<string, boolean>>({});
   const [missionEvidence, setMissionEvidence] = useState<Record<string, string>>(() => {
     try {
       return JSON.parse(window.localStorage.getItem("efl-reader-mission-evidence") || "{}");
@@ -220,6 +219,7 @@ export default function Home() {
     setSelectedPassageId(selectedLesson.passages[0]?.id || "");
     setActiveParagraph(0);
     setOpenTranslations({});
+    setSuggestedEvidenceVisible({});
   }, [selectedLessonId]);
 
   useEffect(() => {
@@ -349,7 +349,7 @@ export default function Home() {
       <header className="sticky top-0 z-30 border-b border-[#E8E4DD] bg-[#FCFBF7]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between px-3 py-2.5 sm:px-7 sm:py-3">
           <div className="flex items-center gap-2.5" dir="ltr">
-            <img src={publicAsset("gps-logo.png")} alt="GPS" className="h-10 w-auto object-contain mix-blend-multiply dark:mix-blend-normal sm:h-14" />
+            <img src="/manus-storage/gps-logo_991d48e6.png" alt="GPS" className="h-10 w-auto object-contain mix-blend-multiply dark:mix-blend-normal sm:h-14" />
             <span className="rounded-full border border-[#BFE4E8] bg-[#F1FBFC] px-2.5 py-1 font-['DM_Sans'] text-[10px] font-bold tracking-[0.12em] text-[#087E8B] sm:hidden">EFL READER</span>
           </div>
           <span className="rounded-full bg-[#EDF8F6] px-3 py-1.5 text-xs font-bold text-[#087E8B] sm:hidden" dir="ltr">U{selectedUnit} · L{currentLessonNumber}</span>
@@ -418,7 +418,7 @@ export default function Home() {
           </div>
 
           <div className="mb-6 rounded-2xl border border-[#DDD4C4] bg-[#FBF8F1] p-3.5 sm:mb-7 sm:p-4">
-            <ToggleRow label="سؤال الفهم" enabled={showBookQuestions} onChange={setShowBookQuestions} icon={<ListChecks size={16} />} />
+            <ToggleRow label="JRE Question" enabled={showBookQuestions} onChange={setShowBookQuestions} icon={<ListChecks size={16} />} />
           </div>
 
           <AnswerFrame />
@@ -465,9 +465,9 @@ export default function Home() {
                   </div>
                   {showBookQuestions && <Accordion type="single" collapsible className="mt-5 rounded-2xl border border-white/80 bg-white/60 px-4">
                     <AccordionItem value={piece.id} className="border-0">
-                      <AccordionTrigger className="py-3 no-underline hover:no-underline"><span className="flex items-center gap-2 text-sm font-bold text-[#263D47]" dir="rtl"><ListChecks size={17} className="text-[#E52A34]" />سؤال الفهم</span><span className="mr-2 text-xs font-medium text-[#66736F]">اضغط للتفكير والإجابة</span></AccordionTrigger>
+                      <AccordionTrigger className="py-3 no-underline hover:no-underline"><span className="flex items-center gap-2 text-sm font-bold text-[#263D47]" dir="ltr"><ListChecks size={17} className="text-[#E52A34]" />JRE Question</span><span className="mr-2 text-xs font-medium text-[#66736F]" dir="rtl">اضغط للتفكير والإجابة</span></AccordionTrigger>
                       <AccordionContent className="pb-4">
-                        <EvidenceMission question={singleQuestion} evidence={capturedEvidence} lensActive={Boolean(lensActive[piece.id])} onStartLens={() => setLensActive((current) => ({ ...current, [piece.id]: !current[piece.id] }))} claim={studentAnswers[`${piece.id}-claim`] || ""} reason={studentAnswers[`${piece.id}-reason`] || ""} onAnswerChange={updateStudentAnswer} answerPrefix={piece.id} />
+                        <EvidenceMission evidence={capturedEvidence} evidenceVisible={Boolean(suggestedEvidenceVisible[piece.id])} lensActive={Boolean(lensActive[piece.id])} onStartLens={() => setLensActive((current) => ({ ...current, [piece.id]: !current[piece.id] }))} onApplySuggested={() => { updateStudentAnswer(`${piece.id}-claim`, "I think the writer’s main point is clear in this part."); updateStudentAnswer(`${piece.id}-reason`, "because the passage gives a detail that supports this idea."); setMissionEvidence((current) => ({ ...current, [piece.id]: piece.evidenceQuote })); setRevealedEvidence((current) => ({ ...current, [evidenceKey]: true })); setSuggestedEvidenceVisible((current) => ({ ...current, [piece.id]: true })); }} claim={studentAnswers[`${piece.id}-claim`] || ""} reason={studentAnswers[`${piece.id}-reason`] || ""} onAnswerChange={updateStudentAnswer} answerPrefix={piece.id} />
                       </AccordionContent>
                     </AccordionItem>
                   </Accordion>}
@@ -487,8 +487,8 @@ export default function Home() {
 function AnswerFrame() {
   return <div className="mb-7 rounded-[22px] border border-[#B9D6D1] bg-[#EAF5F2] p-5 shadow-[0_10px_26px_rgba(20,65,83,0.06)] sm:p-6">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div><p className="font-['DM_Sans'] text-[11px] font-bold uppercase tracking-[0.16em] text-[#087E8B]">JRE answer frame</p><h4 className="mt-1 text-lg font-bold text-[#173B42]" dir="rtl">الرأي ← السبب ← الدليل من النص</h4><p className="mt-1 text-right text-sm leading-6 text-[#4F6A68]" dir="rtl">اكتب رأيك، ثم فسّر السبب، ثم اختر الجملة التي تدعمه من النص.</p></div>
-      <div className="flex shrink-0 flex-wrap gap-2" dir="ltr"><span className="rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#087E8B] shadow-sm">I think…</span><ChevronDown className="self-center text-[#087E8B]" size={17} /><span className="rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#087E8B] shadow-sm">because…</span><ChevronDown className="self-center text-[#087E8B]" size={17} /><span className="rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#087E8B] shadow-sm">the text says…</span></div>
+      <div><p className="font-['DM_Sans'] text-[11px] font-bold uppercase tracking-[0.16em] text-[#087E8B]">JRE answer frame</p><h4 className="mt-1 text-lg font-bold text-[#173B42]" dir="ltr">Justify → Reason → Evidence</h4><p className="mt-1 text-right text-sm leading-6 text-[#4F6A68]" dir="rtl">اكتب إجابتك وسببها، ثم اختَر دليلك من القطعة.</p></div>
+      <div className="flex shrink-0 flex-wrap gap-2" dir="ltr"><span className="rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#087E8B] shadow-sm">Justify</span><ChevronDown className="self-center text-[#087E8B]" size={17} /><span className="rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#087E8B] shadow-sm">Reason</span><ChevronDown className="self-center text-[#087E8B]" size={17} /><span className="rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#087E8B] shadow-sm">Evidence</span></div>
     </div>
   </div>;
 }
@@ -497,14 +497,14 @@ function ToggleRow({ label, enabled, onChange, icon }: { label: string; enabled:
   return <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-[#F1ECE1]"><span className="flex items-center gap-2 text-sm font-semibold text-[#455652]">{icon}{label}</span><Switch checked={enabled} onCheckedChange={onChange} /></label>;
 }
 
-function EvidenceMission({ question, evidence, lensActive, onStartLens, claim, reason, onAnswerChange, answerPrefix }: { question: string; evidence: string; lensActive: boolean; onStartLens: () => void; claim: string; reason: string; onAnswerChange: (key: string, value: string) => void; answerPrefix: string }) {
-  const complete = [claim, reason, evidence].every((item) => item.trim().length > 0);
-  return <div className="rounded-2xl border border-[#83CFE8] bg-[#F0FBFF] p-4"><p className="font-['Source_Serif_4'] text-base leading-7 text-[#243D47]" dir="ltr">{question}</p><div className="mt-4 grid gap-3 sm:grid-cols-2"><MissionField hint="I think…" value={claim} onChange={(value) => onAnswerChange(`${answerPrefix}-claim`, value)} /><MissionField hint="because…" value={reason} onChange={(value) => onAnswerChange(`${answerPrefix}-reason`, value)} /></div><div className="mt-4 rounded-xl border border-dashed border-[#5BBDE6] bg-white/70 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-right text-sm text-[#52717E]" dir="rtl">اختر الجملة التي تدعم إجابتك من النص.</p><button onClick={onStartLens} className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${lensActive ? "bg-[#E52A34] text-white" : "bg-[#1A9DD8] text-white hover:bg-[#167EB0]"}`}><Search size={16} />{lensActive ? "اختر الجملة" : "ابحث في النص"}</button></div></div>{complete && <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#E8F7EF] px-3 py-2 text-sm font-bold text-[#287353]" dir="rtl"><CheckCircle2 size={17} />إجابتك جاهزة.</div>}</div>;
+function EvidenceMission({ evidence, evidenceVisible, lensActive, onStartLens, onApplySuggested, claim, reason, onAnswerChange, answerPrefix }: { evidence: string; evidenceVisible: boolean; lensActive: boolean; onStartLens: () => void; onApplySuggested: () => void; claim: string; reason: string; onAnswerChange: (key: string, value: string) => void; answerPrefix: string }) {
+  return <div className="rounded-2xl border border-[#83CFE8] bg-[#F0FBFF] p-4"><div className="flex items-center justify-between gap-3"><p className="font-['DM_Sans'] text-[10px] font-bold uppercase tracking-[0.16em] text-[#087E8B]">JRE</p><button onClick={onApplySuggested} className="rounded-xl border border-[#087E8B] bg-white px-3 py-2 text-xs font-bold text-[#087E8B] transition hover:bg-[#E2F4F3] active:scale-[0.97]">Suggested Answer</button></div><div className={`mt-4 grid gap-3 ${evidenceVisible ? "md:grid-cols-3" : "md:grid-cols-2"}`}><MissionField label="Justify" hint="I think…" value={claim} onChange={(value) => onAnswerChange(`${answerPrefix}-claim`, value)} /><MissionField label="Reason" hint="because…" value={reason} onChange={(value) => onAnswerChange(`${answerPrefix}-reason`, value)} />{evidenceVisible && <div className="rounded-xl border border-[#D5E5EB] bg-white/75 p-3"><p className="font-['DM_Sans'] text-[10px] font-bold uppercase tracking-[0.15em] text-[#087E8B]">Evidence</p><p className={`mt-2 min-h-11 font-['Source_Serif_4'] text-sm leading-6 ${evidence ? "text-[#243D47]" : "text-[#8EA0A6]"}`} dir="ltr">{evidence ? `“${evidence}”` : ""}</p><button onClick={onStartLens} className={`mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${lensActive ? "bg-[#E52A34] text-white" : "bg-[#1A9DD8] text-white hover:bg-[#167EB0]"}`}><Search size={15} />{lensActive ? "Choose evidence" : "Find in passage"}</button></div>}</div></div>;
 }
 
-function MissionField({ hint, value, onChange }: { hint: string; value: string; onChange: (value: string) => void }) {
-  return <input value={value} onChange={(event) => onChange(event.target.value)} placeholder={hint} className="w-full rounded-xl border border-[#D5E5EB] bg-white/75 px-3 py-3 font-['Source_Serif_4'] text-base text-[#243D47] outline-none placeholder:text-[#8EA0A6] focus:border-[#1A9DD8] focus:ring-2 focus:ring-[#C7E9F6]" dir="ltr" />;
+function MissionField({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (value: string) => void }) {
+  return <label className="rounded-xl border border-[#D5E5EB] bg-white/75 p-3"><span className="font-['DM_Sans'] text-[10px] font-bold uppercase tracking-[0.15em] text-[#087E8B]">{label}</span><input value={value} onChange={(event) => onChange(event.target.value)} placeholder={hint} className="mt-2 w-full border-0 bg-transparent px-0 py-1 font-['Source_Serif_4'] text-base text-[#243D47] outline-none placeholder:text-[#8EA0A6]" dir="ltr" /></label>;
 }
+
 
 function Step({ label, text }: { label: string; text: string }) {
   return <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-[#5A4A55]"><span className="grid h-5 w-5 place-items-center rounded-full bg-[#E83D9E] text-[10px] text-white">{label}</span>{text}</div>;
