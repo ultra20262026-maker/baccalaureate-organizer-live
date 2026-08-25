@@ -75,6 +75,7 @@ type ListeningOverride = Record<string, { paragraphs: Paragraph[] }>;
 const lessons = rawLessonData as Lesson[];
 const listeningOverrides = rawListeningOverrides as ListeningOverride;
 const evidenceMap = rawEvidenceMap as Record<string, string>;
+const assetUrl = (filename: string) => `${import.meta.env.BASE_URL}assets/${filename}`;
 
 const unitMeta: Record<string, { title: string; arabic: string; eyebrow: string }> = {
   "1": { title: "Living Well in a Complex World", arabic: "العيش بصحة في عالم معقد", eyebrow: "Well-being" },
@@ -85,25 +86,25 @@ const unitMeta: Record<string, { title: string; arabic: string; eyebrow: string 
 };
 
 const originalAudio: Record<string, string> = {
-  "1.1": "/manus-storage/unit1Lesson1_424e7389.mp3",
-  "1.4": "/manus-storage/unit1Lesson4_b234ad25.mp3",
-  "2.1": "/manus-storage/unit2Lesson1_6dfccaad.mp3",
-  "2.3": "/manus-storage/unit2Lesson3_b1681274.mp3",
-  "3.1": "/manus-storage/unit3Lesson1_00b35ad4.mp3",
-  "3.4": "/manus-storage/unit3Lesson4_4005a8eb.mp3",
-  "4.3": "/manus-storage/unit4Lesson3_0005f026.mp3",
-  "5.2": "/manus-storage/unit5Lesson2_0b5dc5d9.mp3",
-  "5.3": "/manus-storage/unit5Lesson3_01c64942.mp3",
+  "1.1": assetUrl("unit1Lesson1.mp3"),
+  "1.4": assetUrl("unit1Lesson4.mp3"),
+  "2.1": assetUrl("unit2Lesson1.mp3"),
+  "2.3": assetUrl("unit2Lesson3.mp3"),
+  "3.1": assetUrl("unit3Lesson1.mp3"),
+  "3.4": assetUrl("unit3Lesson4.mp3"),
+  "4.3": assetUrl("unit4Lesson3.mp3"),
+  "5.2": assetUrl("unit5Lesson2.mp3"),
+  "5.3": assetUrl("unit5Lesson3.mp3"),
 };
 
 const generatedReadingAudio: Record<string, string> = {
-  "1.1::passage-1": "/manus-storage/reading-unit1-lesson1-intro_71e1c915.wav",
+  "1.1::passage-1": assetUrl("reading-unit1-lesson1-intro.wav"),
 };
 
 const unitImages: Partial<Record<string, string>> = {
-  "1": "/manus-storage/listening-study_00be790c.jpg",
-  "3": "/manus-storage/heritage-solar_66197912.jpg",
-  "5": "/manus-storage/renewable-energy_83c322b2.jpg",
+  "1": assetUrl("unit-1.jpg"),
+  "3": assetUrl("unit-3.jpg"),
+  "5": assetUrl("unit-5.jpg"),
 };
 
 const lessonNumber = (lesson: Lesson) => {
@@ -349,7 +350,7 @@ export default function Home() {
       <header className="sticky top-0 z-30 border-b border-[#E8E4DD] bg-[#FCFBF7]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between px-3 py-2.5 sm:px-7 sm:py-3">
           <div className="flex items-center gap-2.5" dir="ltr">
-            <img src="/manus-storage/gps-logo_991d48e6.png" alt="GPS" className="h-10 w-auto object-contain mix-blend-multiply dark:mix-blend-normal sm:h-14" />
+            <img src={assetUrl("gps-logo.png")} alt="GPS" className="h-10 w-auto object-contain mix-blend-multiply dark:mix-blend-normal sm:h-14" />
             <span className="rounded-full border border-[#BFE4E8] bg-[#F1FBFC] px-2.5 py-1 font-['DM_Sans'] text-[10px] font-bold tracking-[0.12em] text-[#087E8B] sm:hidden">EFL READER</span>
           </div>
           <span className="rounded-full bg-[#EDF8F6] px-3 py-1.5 text-xs font-bold text-[#087E8B] sm:hidden" dir="ltr">U{selectedUnit} · L{currentLessonNumber}</span>
